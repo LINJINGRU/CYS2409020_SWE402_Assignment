@@ -1,0 +1,40 @@
+Document ID: D1
+Title: Study Skills and Revision Booklet
+Publisher: New-Bridge Integrated College
+URL: https://newbridgeintegrated.org/wp-content/uploads/2020/11/Yr-9-Study-Skills-And-Revision-Booklet.pdf
+Access Date: 2026-12-26
+License: No explicit open license identified
+Relevant Sections:
+- Revision Tips
+- Learning How to Study Better
+- Exam Preparation
+- Memory Tips
+- Time Management Method
+- Plan Ahead
+
+Document ID: D2
+Title: Study and Organisational Skills - Top Tips
+Publisher: Bradford Council (hosted on council website)
+URL: https://bso.bradford.gov.uk/userfiles/file/Joanne%20Callaghan/Study%20and%20Organisational%20Skills%20Secondary.pdf
+Access Date: 2026-12-26
+License: Website generally uses OGL; document-specific
+license requires confirmation
+Relevant Topics:
+- Homework prioritisation
+- Study organisation
+- Planning
+- Assignment preparation checklist
+
+Document ID: D3
+Title: 7 revision strategies for maths GCSE to teach and learn
+Publisher: Learning by Questions
+URL: https://secondary-maths.lbq.org/hub/revision-strategies-maths-gcse
+Access Date: 2026-12-26
+License: All rights reserved; limited educational permissions
+subject to website terms
+Relevant Sections:
+- Choose the right topics for maths revision
+- Practise, practise, practise
+- Exposure to exam questions
+- Quizzes
+- Exam technique

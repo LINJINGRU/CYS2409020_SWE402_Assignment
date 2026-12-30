@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Study Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px #00000015;
+        }
+        h1 { color: #2563eb; }
+        label {
+            display: block;
+            margin-top: 14px;
+            font-weight: bold;
+        }
+        input, select, textarea, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 18px;
+        }
+        button:hover { background: #1d4ed8; }
+        button:disabled { opacity: 0.6; }
+        #result {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #eff6ff;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Student Study Assistant</h1>
+    <p>Predict maths grades and get revision recommendations.</p>
+
+    <label for="g1">Grade 1 (0–20)</label>
+    <input id="g1" type="number" min="0" max="20" value="10">
+
+    <label for="g2">Grade 2 (0–20)</label>
+    <input id="g2" type="number" min="0" max="20" value="12">
+
+    <label for="failures">Previous Failures</label>
+    <input id="failures" type="number" min="0" value="0">
+
+    <label for="studytime">Study Time Level (1–4)</label>
+    <input id="studytime" type="number" min="1" max="4" value="3">
+
+    <label for="age">Age</label>
+    <input id="age" type="number" min="1" value="16">
+
+    <label for="school">School</label>
+    <select id="school">
+        <option value="GP">GP</option>
+        <option value="MS">MS</option>
+    </select>
+
+    <button id="predictButton" onclick="predictGrade()">
+        Predict Grade
+    </button>
+
+    <label for="question">Study Question</label>
+    <textarea id="question" rows="3">How can students revise maths effectively?</textarea>
+
+    <button id="askButton" onclick="askQuestion()">
+        Get Study Advice
+    </button>
+    <button id="agentButton" onclick="runAgent()">
+        Generate and Save Study Plan
+    </button>
+    <h2>Results</h2>
+    <div id="result">Your results will appear here.</div>
+</div>
+
+<script>
+async function postData(path, data, buttonId) {
+    const result = document.getElementById("result");
+    const button = document.getElementById(buttonId);
+    button.disabled = true;
+    result.textContent = "Loading...";
+
+    try {
+        const response = await fetch(path, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        if (!response.ok) {
+            throw new Error("Request failed (" + response.status + ")");
+        }
+
+        return await response.json();
+    } catch (error) {
+        result.textContent = error.message;
+        return null;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function predictGrade() {
+    const student = {
+        G1: Number(document.getElementById("g1").value),
+        G2: Number(document.getElementById("g2").value),
+        failures: Number(document.getElementById("failures").value),
+        studytime: Number(document.getElementById("studytime").value),
+        age: Number(document.getElementById("age").value),
+        school: document.getElementById("school").value
+    };
+
+    const data = await postData("/predict", student, "predictButton");
+    if (data) {
+        document.getElementById("result").textContent =
+            "Predicted Grade: " + data.predicted_grade +
+            " / " + data.max_grade;
+    }
+}
+
+async function askQuestion() {
+    const question = document.getElementById("question").value;
+    const data = await postData("/ask", {question}, "askButton");
+
+    if (data) {
+        const sources = data.sources.map(
+            s => s.source + ", page " + s.page
+        ).join("\n");
+
+        document.getElementById("result").textContent =
+            data.answer + "\n\nSources:\n" + sources;
+    }
+}
+
+async function runAgent() {
+    const student = {
+        G1: Number(document.getElementById("g1").value),
+        G2: Number(document.getElementById("g2").value),
+        failures: Number(document.getElementById("failures").value),
+        studytime: Number(document.getElementById("studytime").value),
+        age: Number(document.getElementById("age").value),
+        school: document.getElementById("school").value
+    };
+
+    const data = await postData("/agent", {
+        request: "Predict the final maths grade, recommend a revision plan, and save it.",
+        student: student,
+        save_requested: true
+    }, "agentButton");
+
+    if (data) {
+        const sources = (data.guidance?.sources || [])
+            .map(s => `${s.source}, page ${s.page}`)
+            .join("\n");
+
+        document.getElementById("result").textContent =
+            `Predicted Grade: ${data.predicted_grade ?? "N/A"} / 20\n\n` +
+            `${data.guidance?.answer || data.error || ""}\n\n` +
+            `Sources:\n${sources}\n\n` +
+            `Saved ID: ${data.saved_id ?? "Not saved"}`;
+    }
+}
+
+
+</script>
+</body>
+</html>

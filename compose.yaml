@@ -1,0 +1,27 @@
+name: student-study
+
+services:
+  frontend:
+    image: linjingru/student-study-frontend:1.0
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  backend:
+    image: linjingru/student-study-backend:1.0
+    ports:
+      - "8000:8000"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      MONGODB_URL: mongodb://database:27017
+    depends_on:
+      - database
+
+  database:
+    image: mongo:8.0
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:
